@@ -117,16 +117,16 @@ export type ColorRoles = typeof darkRoles;
 
 const lightRoles: ColorRoles = {
   dark: false,
-  grain: 0.05,
-  card: "rgba(255,255,255,0.7)",
+  grain: 0.006,
+  card: "#FFFFFF",
   cardEdge: "rgba(0,0,0,0.08)",
   divider: "rgba(0,0,0,0.09)",
 
-  textPrimary: "#000000",
-  textTab: "#000000AD",
-  textSecondary: "#00000080",
+  textPrimary: "#20242A",
+  textTab: "#20242A",
+  textSecondary: "#616B73",
   textTertiary: "#00000059",
-  icon: "#000000C6",
+  icon: "#20242A",
   iconDisabled: "#0000004D",
   mark: "#000000",
 
@@ -135,8 +135,8 @@ const lightRoles: ColorRoles = {
   tabSelected: "rgba(255,255,255,0.7)",
   tabSelectedText: "#000000",
   tabSelectedBorder: ["rgba(255,255,255,0.98)", "rgba(0,0,0,0.06)"],
-  tabSelectedShadow: "rgba(0,0,0,0.12)",
-  tabSelectedShadowRadius: 12.5,
+  tabSelectedShadow: "rgba(0,0,0,0.05)",
+  tabSelectedShadowRadius: 4,
   pinnedResting: "rgba(0,0,0,0.05)",
   pinnedRestingStroke: "rgba(0,0,0,0.2)",
   pinnedSelectedFill: "rgba(255,255,255,0.7)",
@@ -166,7 +166,7 @@ const lightRoles: ColorRoles = {
 
   ntpBarSolid: "#FEFFFF",
   ntpBarBorder: "rgba(0,0,0,0.07)",
-  accent: "#6395FC",
+  accent: "#4058E8",
   faviconTile: "rgba(0,0,0,0.13)",
   dropZoneFill: "rgba(0,0,0,0.04)",
 
@@ -201,8 +201,8 @@ const lightRoles: ColorRoles = {
   fieldBorder: "rgba(0,0,0,0.14)",
   switchOff: "rgba(0,0,0,0.1)",
   knobBorder: "rgba(0,0,0,0.12)",
-  formAccent: "#007AFF",
-  formAccentPressed: "#0060D0",
+  formAccent: "#4058E8",
+  formAccentPressed: "#3043BC",
   onAccent: "#FFFFFF",
   destructive: "#FF3B30",
   warning: "#FF9500",

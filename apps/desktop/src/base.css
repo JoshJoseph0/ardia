@@ -34,10 +34,7 @@ textarea[data-ardia-selection]::selection {
   display: flex;
   align-items: center;
   justify-content: center;
-  background:
-    radial-gradient(120% 90% at 15% 10%, #4a5d8a 0%, transparent 55%),
-    radial-gradient(90% 80% at 90% 90%, #8a5a7a 0%, transparent 60%),
-    #262a33;
+  background: #E9EDF0;
 }
 
 .ardia-window {

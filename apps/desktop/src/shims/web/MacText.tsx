@@ -24,7 +24,7 @@ export const MacText = forwardRef<unknown, Props>(function MacText({ style, chil
       : {};
   return (
     <Nested.Provider value>
-      <Text {...props} ref={ref} style={[style, metrics]}>
+      <Text {...props} ref={ref} style={[{ fontFamily: "Instrument Sans" }, style, metrics]}>
         {children}
       </Text>
     </Nested.Provider>

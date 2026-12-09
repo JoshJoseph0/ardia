@@ -1,0 +1,10 @@
+/* Local typeface for browser chrome, not visited pages. */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("./assets/InstrumentSans.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+:root { --ardia-interface-font: "Instrument Sans", "Segoe UI", sans-serif; }
+@media (prefers-reduced-motion: reduce) { .ardia-control { transition: none; } }

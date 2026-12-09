@@ -127,5 +127,5 @@ export const TextInput = forwardRef<unknown, MacTextInputProps>(function MacText
     (props.onChange as ((event: unknown) => void) | undefined)?.(e);
   };
   const look = fieldLook(props.style, props.selectionColor, cursorColor, props.caretHidden);
-  return <Input {...props} style={look.style} dataSet={look.selection ? { ...props.dataSet, ardiaSelection: "" } : props.dataSet} onLayout={undefined} ref={attach} onChange={onChange} onKeyPress={onKeyDown || keyDownEvents ? handleKeyDown : props.onKeyPress} />;
+  return <Input {...props} style={[{ fontFamily: "Instrument Sans" }, look.style]} dataSet={look.selection ? { ...props.dataSet, ardiaSelection: "" } : props.dataSet} onLayout={undefined} ref={attach} onChange={onChange} onKeyPress={onKeyDown || keyDownEvents ? handleKeyDown : props.onKeyPress} />;
 });

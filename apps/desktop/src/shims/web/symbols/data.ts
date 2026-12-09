@@ -1,5 +1,6 @@
 /*! Ardia demo symbol artwork. Drawn from open icon sets, not SF Symbols: Lucide (ISC), Tabler Icons (MIT), Iconoir (MIT), Phosphor Icons (MIT), Material Design Icons by Pictogrammers (Apache-2.0), plus original geometry. Notices: THIRD_PARTY_NOTICES.txt */
 import type { SymbolLayer, SymbolWeight } from "./render";
+import { tablerLayers, hasTablerIcon } from "./tabler";
 
 type EncodedLayer = readonly [body: number, viewBox: number, filled: 0 | 1, opacity: number, knockout: number, fits: readonly (readonly number[])[]];
 
@@ -695,7 +696,7 @@ export function symbolLayers(name: string): SymbolLayer[] | null {
   if (hit) return hit;
   const encoded = ENCODED[name];
   if (!encoded) return null;
-  const layers = decode(encoded);
+  const layers = tablerLayers(name) ?? decode(encoded);
   cache.set(name, layers);
   return layers;
 }
@@ -1032,6 +1033,7 @@ const NUDGES: Record<string, string> = {
 };
 
 export function symbolNudge(name: string, weight: SymbolWeight, pointSize: number): readonly [number, number] {
+  if (hasTablerIcon(name)) return [0, 0];
   const row = NUDGES[name];
   const sizeIndex = NUDGE_SIZES.indexOf(pointSize);
   if (!row || sizeIndex < 0) return [0, 0];

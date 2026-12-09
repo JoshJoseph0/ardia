@@ -2,7 +2,43 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { BROWSER_WINDOW_COMMANDS, regularFocusOrder, routeToBrowserWindow, serveBrowserCommands } from "./browserCommandRoute.ts";
 
-const name = `route-test-${process.pid}`;
+function messageScheduler() {
+  const channels = new Set();
+  const pending = [];
+  return {
+    channel() {
+      const listeners = new Set();
+      const channel = {
+        postMessage(message) {
+          for (const target of channels) {
+            if (target === channel) continue;
+            const data = structuredClone(message);
+            pending.push(() => {
+              if (channels.has(target)) target.deliver(data);
+            });
+          }
+        },
+        deliver(data) {
+          for (const listener of [...listeners]) listener({ data });
+        },
+        addEventListener: (_, listener) => void listeners.add(listener),
+        removeEventListener: (_, listener) => void listeners.delete(listener),
+        close: () => void channels.delete(channel),
+      };
+      channels.add(channel);
+      return channel;
+    },
+    flush() {
+      let deliveries = 0;
+      while (pending.length) {
+        assert.ok(++deliveries < 10000, "command messages must settle");
+        pending.shift()();
+      }
+    },
+  };
+}
+
+const messages = messageScheduler();
 
 function fakeClock() {
   let now = 0;
@@ -23,20 +59,24 @@ function fakeClock() {
   };
 }
 
-const turn = () => new Promise((resolve) => setImmediate(resolve));
+const turn = async () => messages.flush();
 const until = async (condition) => {
-  while (!condition()) await turn();
+  for (let attempts = 0; attempts < 100; attempts++) {
+    if (condition()) return;
+    await turn();
+  }
+  assert.fail("command condition did not settle after draining its message scheduler");
 };
 
 function watch() {
-  const channel = new BroadcastChannel(name);
+  const channel = messages.channel();
   const seen = [];
   channel.addEventListener("message", ({ data }) => seen.push(data));
   return { seen, count: (type) => seen.filter((m) => m.type === type).length, close: () => channel.close() };
 }
 
 function browserRenderer(windowId, focus, timers) {
-  const channel = new BroadcastChannel(name);
+  const channel = messages.channel();
   const ran = [];
   const focused = [];
   const served = serveBrowserCommands({ windowId, channel, order: () => focus.order, run: (id, command) => ran.push([id, command]), focus: async (id) => focused.push(id), timers });
@@ -47,6 +87,7 @@ async function route(settings, clock, watcher, command, windows, options = {}) {
   const heard = watcher.count("here");
   const runs = watcher.count("run");
   const routed = routeToBrowserWindow({ channel: settings, command, timers: clock, gatherMs: 150, answerMs: 1500, ...options });
+  messages.flush();
   await until(() => watcher.count("here") >= heard + windows);
   clock.advance(options.gatherMs ?? 150);
   if (windows) await until(() => watcher.count("run") > runs);
@@ -58,7 +99,7 @@ test("a utility window's browser command runs once, in the first regular window 
   const watcher = watch();
   const focus = { order: ["w2", "w1", "w3"] };
   const renderers = ["w1", "w2", "w3"].map((id) => browserRenderer(id, focus, clock));
-  const settings = new BroadcastChannel(name);
+  const settings = messages.channel();
   try {
     assert.equal(await route(settings, clock, watcher, "showOnboarding", 3), "w2");
     await until(() => renderers[1].ran.length === 1);
@@ -83,7 +124,7 @@ test("a focused window that doesn't serve (a private window, or one still loadin
   const watcher = watch();
   const focus = { order: ["w-private", "w1"] };
   const renderer = browserRenderer("w1", focus, clock);
-  const settings = new BroadcastChannel(name);
+  const settings = messages.channel();
   try {
     assert.equal(await route(settings, clock, watcher, "showOnboarding", 1), "w1");
     await until(() => renderer.ran.length === 1);
@@ -107,7 +148,7 @@ test("the focus order keeps only regular, non-Little-Ardia windows", () => {
 test("with no browser window serving the route answers null instead of pretending it ran", async () => {
   const clock = fakeClock();
   const watcher = watch();
-  const settings = new BroadcastChannel(name);
+  const settings = messages.channel();
   try {
     assert.equal(await route(settings, clock, watcher, "showOnboarding", 0), null);
     assert.equal(clock.pending(), 0, "nothing is left waiting");
@@ -121,7 +162,7 @@ test("browser windows refuse routed commands that aren't browser-window help com
   const clock = fakeClock();
   const watcher = watch();
   const renderer = browserRenderer("w1", { order: ["w1"] }, clock);
-  const settings = new BroadcastChannel(name);
+  const settings = messages.channel();
   try {
     assert.equal(BROWSER_WINDOW_COMMANDS.has("quit"), false);
     const routed = route(settings, clock, watcher, "quit", 1, { answerMs: 100 });
@@ -141,9 +182,9 @@ test("browser windows refuse routed commands that aren't browser-window help com
 
 test("a claim that arrives after the utility gave up is never told to run, so there is exactly one answer", async () => {
   const clock = fakeClock();
-  const late = new BroadcastChannel(name);
+  const late = messages.channel();
   const watcher = watch();
-  const settings = new BroadcastChannel(name);
+  const settings = messages.channel();
   let runRequest = null;
   late.addEventListener("message", ({ data }) => {
     if (data.type === "find") late.postMessage({ type: "here", request: data.request, windowId: "w1", order: ["w1"] });
@@ -168,8 +209,8 @@ test("a claim that arrives after the utility gave up is never told to run, so th
 
 test("a window that claimed but never heard go drops the claim and runs nothing", async () => {
   const clock = fakeClock();
-  const channel = new BroadcastChannel(name);
-  const driver = new BroadcastChannel(name);
+  const channel = messages.channel();
+  const driver = messages.channel();
   const watcher = watch();
   const ran = [];
   const served = serveBrowserCommands({ windowId: "w1", channel, order: () => ["w1"], run: (...args) => ran.push(args), focus: async () => {}, claimMs: 30, timers: clock });

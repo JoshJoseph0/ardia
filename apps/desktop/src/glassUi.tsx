@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
-import { Surface as BrowserSurface, WindowBackdrop as BrowserWindowBackdrop } from "../../browser/src/components/ui";
+import { Surface as BrowserSurface } from "../../browser/src/components/ui";
+import { WindowBackdrop as BrowserWindowBackdrop } from "./rootBackdropUi";
 import { AbovePages } from "./shellAbove";
 import { GlassOptIn } from "./shellGlass";
 

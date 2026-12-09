@@ -1,0 +1,89 @@
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("./assets/InstrumentSans.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --ardia-interface-font: "Instrument Sans", "Segoe UI", sans-serif;
+  --ardia-shell: #E9EDF0;
+  --ardia-dark-shell: #14191F;
+  --ardia-surface: #FFFFFF;
+  --ardia-text: #20242A;
+  --ardia-muted: #616B73;
+  --ardia-border: #D4DBDF;
+  --ardia-hover: #F2F5F6;
+  --ardia-accent: #4058E8;
+  --ardia-focus: #4058E8;
+}
+
+html .ardia-menu,
+html.ardia-shell-above .ardia-menu {
+  background: var(--ardia-surface);
+  color: var(--ardia-text);
+  outline: 1px solid var(--ardia-border);
+  box-shadow: 0 4px 14px rgba(33, 43, 59, 0.12);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html .ardia-menu.dark,
+html.ardia-shell-above .ardia-menu.dark {
+  --ardia-surface: #1C232B;
+  --ardia-text: #E7EBF0;
+  --ardia-muted: #ADB7C1;
+  --ardia-border: #39434E;
+  --ardia-hover: #29333E;
+  --ardia-focus: #9BAAFF;
+  background: var(--ardia-surface);
+  color: var(--ardia-text);
+}
+
+html .ardia-menu-item:hover:not(.disabled),
+html .ardia-menu-item.expanded:not(.disabled) {
+  background: var(--ardia-hover);
+  color: var(--ardia-text);
+}
+
+html .ardia-menu-item.disabled {
+  color: var(--ardia-muted);
+  opacity: 0.65;
+}
+
+html .ardia-linux :is(button, input, textarea, [role="button"], [tabindex]):focus-visible,
+html .ardia-menu :is([role="menuitem"], [tabindex]):focus-visible,
+html .ardia-header-button:focus-visible {
+  outline: 2px solid var(--ardia-focus);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .ardia-control,
+  html .ardia-nudge svg,
+  html .ardia-nudge-ring {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  html .ardia-menu,
+  html .ardia-menu.dark,
+  html.ardia-shell-above .ardia-menu,
+  html.ardia-shell-above .ardia-menu.dark {
+    --ardia-surface: Canvas;
+    --ardia-text: CanvasText;
+    --ardia-muted: GrayText;
+    --ardia-border: CanvasText;
+    --ardia-hover: Highlight;
+    --ardia-focus: Highlight;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  html .ardia-menu-item:hover:not(.disabled),
+  html .ardia-menu-item.expanded:not(.disabled) {
+    color: HighlightText;
+  }
+}

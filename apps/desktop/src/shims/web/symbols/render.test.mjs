@@ -47,3 +47,20 @@ test("every shipped symbol body contains only generated SVG geometry", () => {
     }
   }
 });
+
+
+test("custom browser symbols use Tabler outline geometry and preserve other symbols", () => {
+  for (const name of [
+    "chevron.left", "chevron.right", "arrow.clockwise", "magnifyingglass", "plus", "xmark", "gearshape", "sidebar.left",
+    "chevron.down", "chevron.up", "sidebar.right", "arrow.down", "square.and.arrow.down", "square.and.arrow.up",
+    "bookmark", "clock", "ellipsis", "lock", "checkmark.shield", "lock.shield", "shield.lefthalf.filled",
+    "chevron.left.forwardslash.chevron.right", "rectangle.split.2x1", "rectangle.split.1x2", "rectangle.split.3x1",
+    "puzzlepiece.extension", "puzzlepiece", "folder", "trash", "pin", "arrow.up.right",
+  ]) {
+    const layers = symbolLayers(name);
+    assert.equal(layers.length, 1, name);
+    assert.equal(layers[0].viewBox, 24, name);
+    assert.equal(layers[0].paint, "stroke", name);
+  }
+  assert.ok(symbolLayers("airplane")?.length);
+});

@@ -358,6 +358,12 @@ const linuxOnly = (id) => id.startsWith(`${desktop}platform/linux/`) || /\/src\/
 
 test("the win build shares every desktop adapter, takes Windows terms, and leaves Linux-only modules and wording out", { timeout: 120000 }, async () => {
   const { graph, ids, chunks } = await productionGraph("win");
+  const newTab = `${desktop}FocusedNewTab.tsx`;
+  assert.ok(graph.get(newTab)?.exports.includes("NewTabPage"));
+  assert.ok(graph.get(newTab)?.exports.includes("barWidth"));
+  for (const consumer of ["components/window/TabPane.tsx", "components/omnibox/CommandPanel.tsx"]) {
+    assert.ok(graph.get(`${browser}${consumer}`)?.importedIds.includes(newTab), `${consumer} uses the complete new-tab adapter interface`);
+  }
   assert.ok(graph?.size > 1000);
   assert.deepEqual(ids.filter((id) => id.includes("/packages/demo/")), []);
   assertAdapterReplacements(graph, ids);

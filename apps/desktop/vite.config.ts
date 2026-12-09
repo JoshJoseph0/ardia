@@ -12,6 +12,7 @@ import { desktopShortcutText, hasMacModifiers } from "./shortcutText";
 const here = (path: string) => posixFilePath(new URL(path, import.meta.url));
 const replacements = new Map([
   ...inputAdapters,
+  [here("../browser/src/components/ntp/NewTabPage.tsx"), here("./src/FocusedNewTab.tsx")],
   [here("../browser/src/platform/livePersistence.ts"), here("./src/livePersistence.ts")],
   [here("../browser/src/platform/fieldTiming.ts"), here("./src/fieldTiming.ts")],
   [here("../browser/src/platform/pickConfirmation.ts"), here("./src/pickConfirmation.ts")],

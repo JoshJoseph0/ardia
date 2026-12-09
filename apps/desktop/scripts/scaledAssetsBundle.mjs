@@ -34,7 +34,8 @@ export async function bundledImages(root, config = {}) {
     const bytes = readFileSync(file);
     return emitted.some((item) => item.bytes.equals(bytes)) || code.includes(bytes.toString("base64"));
   };
-  return { emitted, holds, fileNames: outputs.map((item) => item.fileName) };
+  const usedScaled = new Set(outputs.filter((item) => item.type === "chunk").flatMap((item) => Object.keys(item.modules)).filter((id) => id.startsWith("\0ardia-scaled:")).map((id) => id.slice("\0ardia-scaled:".length)));
+  return { emitted, holds, usedScaled, fileNames: outputs.map((item) => item.fileName) };
 }
 
 const CHANNELS = { 0: 1, 2: 3, 4: 2, 6: 4 };

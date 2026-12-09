@@ -1,3 +1,4 @@
+import "./customAppearance.css";
 import { ardiaHost } from "./host";
 import { entryKind } from "./popoverSurface";
 

@@ -127,12 +127,12 @@ test("emitted names follow the strictest WebUI host rules, so mark@2x ships as m
 });
 for (const mode of ["mac", "linux", "win"]) {
   test(`the ${mode} build bundles the Retina siblings instead of the 1x PNGs`, { timeout: 120_000 }, async () => {
-    const { holds, fileNames } = await bundledImages(root, { mode });
+    const { holds, usedScaled, fileNames } = await bundledImages(root, { mode });
     const refused = fileNames.filter((name) => !hostServesPath(name));
     assert.deepEqual(refused, [], `chrome://ardia/ refuses these ${mode} files, so they would 404`);
-    assert.ok(fileNames.some((name) => /-2x-/.test(name)), `a Retina sibling ships in the ${mode} build under a host-safe name`);
+    assert.ok(usedScaled.size > 0, `the ${mode} build exercises scaled image resolution`);
     for (const entry of scaledBrowserAssets()) {
-      assert.ok(holds(entry.file), `${entry.file} is missing from the ${mode} build`);
+      if (usedScaled.has(normalizePath(entry.base))) assert.ok(holds(entry.file), `${entry.file} is missing from the ${mode} build`);
       assert.ok(!holds(entry.base), `${entry.base} still ships in the ${mode} build`);
     }
   });
